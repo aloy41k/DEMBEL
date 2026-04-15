@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ждём домой</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --olive: #4a5240;
+    --olive-light: #6b7560;
+    --cream: #f0ead8;
+    --cream-dark: #d9d0ba;
+    --khaki: #8a8a6a;
+    --accent: #c8a84b;
+    --accent-dim: #9c7f35;
+    --dark: #1a1c18;
+    --text: #2a2d22;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 820px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--khaki);
+    border: 1px solid var(--olive);
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 12vw, 7rem);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    color: var(--cream);
+    margin-bottom: 0.3em;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--khaki);
+    letter-spacing: 0.05em;
+    margin-bottom: 3.5rem;
+    font-weight: 300;
+  }
+
+  /* Countdown grid */
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 3rem;
+  }
+
+  @media (max-width: 480px) {
+    .countdown {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+  }
+
+  .unit {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 1.5rem 0.5rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .unit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .unit-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 9vw, 5rem);
+    color: var(--cream);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    display: block;
+  }
+
+  .unit-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--khaki);
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* Progress bar */
+  .progress-section {
+    margin-bottom: 3rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--khaki);
+  }
+
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* Star date */
+  .dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .date-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--olive-light);
+  }
+
+  /* Message */
+  .message {
+    background: rgba(200, 168, 75, 0.06);
+    border: 1px solid rgba(200, 168, 75, 0.2);
+    border-radius: 4px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .message p {
+    font-size: 0.9rem;
+    color: var(--cream-dark);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .message strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Footer */
+  .footer {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--olive);
+    text-transform: uppercase;
+  }
+
+  /* Stars bg */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: var(--cream);
+    opacity: 0;
+    animation: twinkle var(--d) var(--delay) infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: var(--o); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+  <div class="badge">ЖДЕМ</div>
+
+  <h1>ДО<br><span>КОНЦА СЛУЖБЫ</span></h1>
+  <p class="subtitle">28 апреля 2026 — 28 октября 2027</p>
+
+  <div class="countdown">
+    <div class="unit">
+      <span class="unit-num" id="days">000</span>
+      <span class="unit-label">Дней</span>
+    </div>
+    <div class="unit">
+      <span class="unit-num" id="hours">00</span>
+      <span class="unit-label">Часов</span>
+    </div>
+    <div class="unit">
+      <span class="unit-num" id="minutes">00</span>
+      <span class="unit-label">Минут</span>
+    </div>
+    <div class="unit">
+      <span class="unit-num" id="seconds">00</span>
+      <span class="unit-label">Секунд</span>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Пройдено</span>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="bar" style="width: 0%"></div>
+    </div>
+    <div class="dates">
+      <span class="date-item">28.04.2026</span>
+      <span class="date-item">28.10.2027</span>
+    </div>
+  </div>
+
+  <div class="message">
+    <p>Пу пу пу.<br>
+    <strong>548 дней</strong> — и он дома.</p>
+  </div>
+
+  <div class="footer" id="last-update">—</div>
+</div>
+
+<script>
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --d: ${3 + Math.random() * 5}s;
+      --delay: ${Math.random() * 6}s;
+      --o: ${0.1 + Math.random() * 0.35};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  const START = new Date('2026-04-28T00:00:00');
+  const END   = new Date('2027-10-28T00:00:00');
+  const TOTAL = END - START;
+
+  function pad(n, w = 2) { return String(n).padStart(w, '0'); }
+
+  function tick() {
+    const now = new Date();
+
+    if (now >= END) {
+      document.getElementById('days').textContent    = '000';
+      document.getElementById('hours').textContent   = '00';
+      document.getElementById('minutes').textContent = '00';
+      document.getElementById('seconds').textContent = '00';
+      document.getElementById('pct').textContent = '100%';
+      document.getElementById('bar').style.width = '100%';
+      document.querySelector('.message p').innerHTML = '🎉 <strong>Он вернулся домой!</strong>';
+      return;
+    }
+
+    const diff = Math.max(0, END - now);
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    document.getElementById('days').textContent    = pad(d, 3);
+    document.getElementById('hours').textContent   = pad(h);
+    document.getElementById('minutes').textContent = pad(m);
+    document.getElementById('seconds').textContent = pad(s);
+
+    const elapsed = now - START;
+    const pct = Math.min(100, Math.max(0, (elapsed / TOTAL) * 100));
+    const pctStr = pct.toFixed(1) + '%';
+    document.getElementById('pct').textContent = pctStr;
+    document.getElementById('bar').style.width = pctStr;
+
+    const ts = now.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('last-update').textContent = 'обновлено · ' + ts;
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
